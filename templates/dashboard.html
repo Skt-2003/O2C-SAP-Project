@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <h1>// Order-to-Cash Dashboard</h1>
+  <p>VoltexAG Industrial Components — FY 2024 Performance Overview</p>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Revenue</div>
+    <div class="kpi-value">€{{ "{:,.0f}".format(kpis.total_revenue) }}</div>
+    <div class="kpi-sub">Completed orders only</div>
+  </div>
+  <div class="kpi-card orange">
+    <div class="kpi-label">Orders Completed</div>
+    <div class="kpi-value">{{ kpis.orders_completed }}</div>
+    <div class="kpi-sub">Out of {{ kpis.orders_completed + 1 }} total orders</div>
+  </div>
+  <div class="kpi-card red">
+    <div class="kpi-label">Avg Payment Delay</div>
+    <div class="kpi-value">{{ kpis.avg_delay }}<span style="font-size:1rem;color:var(--muted)"> days</span></div>
+    <div class="kpi-sub">Invoice to payment</div>
+  </div>
+</div>
+
+<div class="charts-row">
+  <div class="card">
+    <div class="card-title"><span>◈</span> Revenue Over Time</div>
+    <img src="/static/img/revenue_chart.png" alt="Revenue Chart">
+  </div>
+  <div class="card">
+    <div class="card-title"><span>◈</span> Order Status</div>
+    <img src="/static/img/status_chart.png" alt="Status Chart">
+  </div>
+</div>
+
+<div class="bottom-grid">
+  <div class="card">
+    <div class="card-title"><span>◈</span> Top Customers</div>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Customer</th><th>Orders</th><th>Revenue</th></tr>
+      </thead>
+      <tbody>
+        {% for c in top_customers %}
+        <tr>
+          <td class="rank">0{{ loop.index }}</td>
+          <td class="customer-name">{{ c.name }}</td>
+          <td class="mono text-muted">{{ c.orders }}</td>
+          <td class="mono text-accent">€{{ "{:,.0f}".format(c.revenue) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>◈</span> Recent Orders</div>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Product</th><th>Total</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders[:6] %}
+        <tr>
+          <td class="mono text-muted">#{{ o.id }}</td>
+          <td>{{ o.product[:22] }}{% if o.product|length > 22 %}…{% endif %}</td>
+          <td class="mono">€{{ "{:,.0f}".format(o.total) }}</td>
+          <td>
+            <span class="badge {% if o.status == 'Completed' %}badge-completed{% else %}badge-pending{% endif %}">
+              {{ o.status }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

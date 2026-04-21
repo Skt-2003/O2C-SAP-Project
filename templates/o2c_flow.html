@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <h1>// O2C Process Flow</h1>
+  <p>End-to-end Order-to-Cash traceability — mapped to SAP SD steps</p>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-title"><span>◈</span> SAP SD Process Steps</div>
+  <div style="display:flex; gap:0; flex-wrap:wrap;">
+    {% for step, color in [
+      ('Customer','#00d4aa'),('Sales Order','#3b82f6'),
+      ('Delivery','#a855f7'),('Invoice','#f5a623'),('Payment','#ef4d6d')
+    ] %}
+    <div style="flex:1; min-width:120px; padding:1rem; border-right:1px solid var(--border); text-align:center;">
+      <div style="width:36px;height:36px;border-radius:50%;background:{{ color }}22;border:2px solid {{ color }};margin:0 auto 0.5rem;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:0.75rem;color:{{ color }};">{{ loop.index }}</div>
+      <div style="font-size:0.78rem;font-weight:600;color:var(--text);">{{ step }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><span>◈</span> Full Trace — All Orders</div>
+  <div style="overflow-x:auto;">
+  <table class="flow-table">
+    <thead>
+      <tr>
+        <th>Order</th>
+        <th>Customer</th>
+        <th>Product</th>
+        <th>Order Date</th>
+        <th>Delivery</th>
+        <th>Invoice Date</th>
+        <th>Amount</th>
+        <th>Payment</th>
+        <th>Delay</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="mono text-muted">#{{ r.order_id }}</td>
+        <td>{{ r.customer }}</td>
+        <td>{{ r.product }}</td>
+        <td class="mono">{{ r.order_date }}</td>
+        <td>
+          {% if r.delivery_date %}
+            <span class="badge badge-completed">{{ r.delivery_date }}</span>
+          {% else %}
+            <span class="badge badge-pending">Pending</span>
+          {% endif %}
+        </td>
+        <td class="mono">{{ r.invoice_date or '—' }}</td>
+        <td class="mono {% if r.amount %}text-accent{% endif %}">
+          {{ '€{:,.0f}'.format(r.amount) if r.amount else '—' }}
+        </td>
+        <td class="mono">{{ r.payment_date or '—' }}</td>
+        <td>
+          {% if r.delay_days %}
+            <span style="font-family:'Space Mono',monospace;font-size:0.78rem;color:{% if r.delay_days > 12 %}var(--accent2){% else %}var(--accent){% endif %};">
+              {{ r.delay_days }}d
+            </span>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+{% endblock %}
